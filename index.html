@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beautiful Mind AI — v5 (روز ۴)</title>
+
+<style>
+@import url('https://cdn.fontcdn.ir/Font/Persian/Vazir/Vazir.css');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --ink: #1a1814;
+  --ink-soft: #4a4339;
+  --paper: #f5f1e8;
+  --paper-dark: #ebe5d4;
+  --paper-darker: #ddd5c0;
+  --accent: #8b3a2f;
+  --accent-soft: #c89a83;
+  --accent-light: #e8d4c7;
+  --layer-1: #d4a574;
+  --layer-2: #87a878;
+  --layer-3: #6b8e9e;
+  --layer-4: #b76b5b;
+  --gold: #c9a961;
+  --success: #5d8a5e;
+  --danger: #a04848;
+}
+
+body {
+  font-family: 'Vazir', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  background-image: 
+    radial-gradient(circle at 20% 30%, rgba(200, 154, 131, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(139, 58, 47, 0.08) 0%, transparent 50%);
+}
+
+.font-serif { font-family: 'Cormorant Garamond', serif; }
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' /%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+}
+
+.app-layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; position: relative; z-index: 2; }
+
+.sidebar {
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(10px);
+  border-left: 1px solid var(--paper-dark);
+  padding: 24px 16px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+
+.sidebar-header { text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px dashed var(--paper-darker); cursor: pointer; }
+
+.logo-mark {
+  width: 36px; height: 36px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-bottom: 8px; transition: transform 0.4s;
+}
+
+.sidebar-header:hover .logo-mark { transform: rotate(180deg); }
+.logo-mark::before { content: '✦'; color: var(--accent); font-size: 18px; }
+.sidebar h2 { font-family: 'Cormorant Garamond', serif; font-size: 20px; }
+.sidebar .tagline { font-size: 11px; color: var(--accent); font-style: italic; margin-top: 4px; }
+
+.agent-list-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--ink-soft); margin-bottom: 12px; padding: 0 8px; }
+
+.agent-item {
+  background: white; border: 1px solid var(--paper-dark);
+  border-radius: 10px; padding: 12px; margin-bottom: 8px;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.agent-item:hover { border-color: var(--accent); transform: translateX(-2px); }
+.agent-item.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.agent-item.active .agent-name { color: var(--paper); }
+.agent-item.active .agent-meta { color: var(--accent-soft); }
+
+.agent-avatar {
+  width: 32px; height: 32px;
+  border-radius: 8px; background: var(--paper-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px; font-weight: 600; flex-shrink: 0;
+}
+
+.agent-item.active .agent-avatar { background: var(--accent); color: white; }
+.agent-info { flex: 1; min-width: 0; }
+.agent-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agent-meta { font-size: 10px; color: var(--ink-soft); margin-top: 2px; }
+
+.agent-delete {
+  background: none; border: none; padding: 4px;
+  color: var(--ink-soft); cursor: pointer;
+  font-size: 14px; opacity: 0; transition: opacity 0.2s;
+}
+
+.agent-item:hover .agent-delete { opacity: 0.6; }
+.agent-item:hover .agent-delete:hover { opacity: 1; color: var(--danger); }
+
+.btn-new-agent {
+  width: 100%; padding: 12px;
+  background: var(--accent); color: white;
+  border: none; border-radius: 10px; cursor: pointer;
+  font-family: inherit; font-size: 13px;
+  margin-bottom: 16px; transition: all 0.2s;
+}
+
+.btn-new-agent:hover { background: var(--ink); transform: translateY(-1px); }
+
+.main-content { padding: 32px 40px; max-width: 100%; overflow-x: hidden; }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shimmer { 0% { transform: scale(0.95); opacity: 0; } 50% { transform: scale(1.02); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Landing */
+.landing-page { text-align: center; padding: 40px 20px; animation: fadeInUp 0.6s ease-out; }
+.landing-hero { max-width: 700px; margin: 0 auto 60px; }
+
+.landing-badge {
+  display: inline-block; padding: 4px 12px;
+  background: var(--accent-light); color: var(--accent);
+  border-radius: 12px; font-size: 11px; letter-spacing: 1px;
+  text-transform: uppercase; margin-bottom: 16px;
+}
+
+.landing-hero h1 { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 500; line-height: 1.1; margin-bottom: 16px; }
+.landing-hero h1 .accent { color: var(--accent); font-style: italic; }
+.landing-hero .lead { font-size: 17px; line-height: 1.8; color: var(--ink-soft); max-width: 500px; margin: 0 auto; }
+
+.theory-section { max-width: 900px; margin: 0 auto 60px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+.theory-card {
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--paper-dark);
+  border-radius: 16px; padding: 28px;
+  text-align: right; transition: all 0.3s;
+}
+
+.theory-card:hover { transform: translateY(-2px); border-color: var(--accent-soft); }
+.theory-card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 24px; }
+.theory-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 22px; margin-bottom: 8px; }
+.theory-card p { font-size: 13px; color: var(--ink-soft); line-height: 1.7; }
+
+.modes-section { max-width: 900px; margin: 0 auto 60px; }
+.modes-section h2 { font-family: 'Cormorant Garamond', serif; font-size: 32px; text-align: center; margin-bottom: 32px; }
+.modes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.mode-card { background: white; border-radius: 14px; padding: 24px; text-align: center; border: 1px solid var(--paper-dark); transition: all 0.3s; }
+.mode-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.06); }
+.mode-icon { font-size: 32px; margin-bottom: 12px; }
+.mode-card h4 { font-family: 'Cormorant Garamond', serif; font-size: 18px; margin-bottom: 8px; }
+.mode-card p { font-size: 12px; color: var(--ink-soft); line-height: 1.7; }
+
+.templates-section { max-width: 900px; margin: 0 auto 60px; }
+.templates-section h2 { font-family: 'Cormorant Garamond', serif; font-size: 32px; text-align: center; margin-bottom: 8px; }
+.templates-section .templates-subtitle { text-align: center; color: var(--ink-soft); font-size: 14px; margin-bottom: 32px; }
+.templates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.template-card { background: white; border-radius: 14px; padding: 20px; border: 1px solid var(--paper-dark); cursor: pointer; transition: all 0.3s; text-align: right; }
+.template-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(139, 58, 47, 0.15); border-color: var(--accent); }
+.template-emoji { font-size: 36px; margin-bottom: 12px; }
+.template-name { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.template-desc { font-size: 12px; color: var(--ink-soft); line-height: 1.6; min-height: 38px; }
+.template-cta { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--paper-dark); font-size: 12px; color: var(--accent); display: flex; align-items: center; justify-content: space-between; }
+
+.main-cta { text-align: center; margin-top: 40px; }
+.btn-primary-large { padding: 16px 36px; background: var(--ink); color: var(--paper); border: none; border-radius: 12px; font-family: 'Cormorant Garamond', serif; font-size: 18px; cursor: pointer; transition: all 0.3s; letter-spacing: 0.5px; }
+.btn-primary-large:hover { background: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(139, 58, 47, 0.25); }
+
+/* Wizard */
+.wizard-container { max-width: 700px; margin: 0 auto; animation: fadeInUp 0.5s ease-out; }
+.wizard-progress { display: flex; justify-content: center; align-items: center; margin-bottom: 32px; gap: 4px; }
+.wizard-step-indicator { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--paper-dark); color: var(--ink-soft); font-size: 13px; font-weight: 600; transition: all 0.3s; }
+.wizard-step-indicator.active { background: var(--accent); color: white; transform: scale(1.1); }
+.wizard-step-indicator.completed { background: var(--success); color: white; }
+.wizard-step-line { width: 40px; height: 2px; background: var(--paper-dark); transition: background 0.3s; }
+.wizard-step-line.completed { background: var(--success); }
+
+.wizard-step { background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); border: 1px solid var(--paper-dark); border-radius: 16px; padding: 32px; margin-bottom: 16px; animation: fadeInUp 0.4s ease-out; }
+.wizard-step h3 { font-family: 'Cormorant Garamond', serif; font-size: 26px; margin-bottom: 8px; }
+.wizard-step .hint { font-size: 13px; color: var(--ink-soft); line-height: 1.7; margin-bottom: 20px; padding: 12px 16px; background: var(--accent-light); border-radius: 10px; border-right: 3px solid var(--accent); }
+.wizard-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.example-chip { padding: 6px 12px; background: white; border: 1px solid var(--paper-dark); border-radius: 16px; font-size: 12px; cursor: pointer; transition: all 0.2s; color: var(--ink-soft); }
+.example-chip:hover { background: var(--accent); color: white; border-color: var(--accent); }
+.wizard-buttons { display: flex; gap: 8px; justify-content: space-between; margin-top: 20px; }
+
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 6px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+input, textarea, select {
+  font-family: inherit; width: 100%; padding: 12px 16px;
+  border: 1px solid var(--paper-dark); background: white;
+  border-radius: 10px; font-size: 14px; color: var(--ink);
+  outline: none; transition: all 0.2s; text-align: right;
+}
+
+input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139, 58, 47, 0.1); }
+textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+button {
+  font-family: inherit; padding: 12px 24px;
+  background: var(--ink); color: var(--paper);
+  border: none; border-radius: 10px; font-size: 14px;
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+
+button:hover:not(:disabled) { background: var(--accent); transform: translateY(-1px); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-secondary { background: white; color: var(--ink); border: 1px solid var(--paper-dark); }
+.btn-secondary:hover:not(:disabled) { background: var(--paper-dark); color: var(--ink); }
+
+.input-group { display: flex; gap: 8px; }
+
+.api-section {
+  background: rgba(255,255,255,0.5); backdrop-filter: blur(10px);
+  border: 1px solid var(--paper-dark); border-radius: 16px;
+  padding: 24px; margin-bottom: 24px;
+  max-width: 600px; margin-right: auto; margin-left: auto;
+}
+
+.api-section h3 { font-family: 'Cormorant Garamond', serif; font-size: 22px; margin-bottom: 12px; }
+.api-section p { font-size: 13px; color: var(--ink-soft); margin-bottom: 16px; line-height: 1.7; }
+
+.section {
+  background: rgba(255,255,255,0.5); backdrop-filter: blur(10px);
+  border: 1px solid var(--paper-dark); border-radius: 16px;
+  padding: 32px; margin-bottom: 24px;
+}
+
+.section-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px; flex-wrap: wrap; gap: 12px;
+}
+
+.section h2 { font-family: 'Cormorant Garamond', serif; font-size: 28px; }
+.section .description { font-size: 13px; color: var(--ink-soft); margin-bottom: 24px; line-height: 1.7; }
+
+/* 🆕 دکمه‌های اقدام */
+.action-buttons {
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+
+.action-btn {
+  padding: 8px 14px; font-size: 12px;
+  background: white; color: var(--ink-soft);
+  border: 1px solid var(--paper-dark);
+  border-radius: 8px; cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.action-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+.layers-grid { display: grid; gap: 16px; }
+
+.layer-card { background: white; border-radius: 12px; padding: 20px; border-right: 4px solid; position: relative; animation: fadeInUp 0.4s ease-out; }
+.layer-card.layer-1 { border-color: var(--layer-1); }
+.layer-card.layer-2 { border-color: var(--layer-2); }
+.layer-card.layer-3 { border-color: var(--layer-3); }
+.layer-card.layer-4 { border-color: var(--layer-4); }
+
+.layer-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.layer-header-info { display: flex; align-items: center; gap: 10px; }
+.layer-number { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 600; color: white; }
+.layer-1 .layer-number { background: var(--layer-1); }
+.layer-2 .layer-number { background: var(--layer-2); }
+.layer-3 .layer-number { background: var(--layer-3); }
+.layer-4 .layer-number { background: var(--layer-4); }
+.layer-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600; }
+.layer-subtitle { font-size: 11px; color: var(--ink-soft); font-style: italic; }
+.layer-content { font-size: 14px; line-height: 1.8; }
+
+.version-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--paper-dark); color: var(--ink-soft); }
+.version-badge.refined { background: linear-gradient(135deg, #d4af37, #f4d03f); color: #5a4a14; }
+.version-badge.endorsed { background: linear-gradient(135deg, #87a878, #b9d6b3); color: #2d4a2c; }
+.version-badge.maxed { background: linear-gradient(135deg, #a04848, #d97171); color: white; }
+
+.version-history-btn { background: transparent; border: 1px solid var(--paper-dark); color: var(--ink-soft); padding: 4px 10px; font-size: 11px; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+.version-history-btn:hover { background: var(--paper-dark); color: var(--ink); }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(26, 24, 20, 0.5); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; animation: fadeIn 0.2s ease-out; }
+.modal-overlay.active { display: flex; }
+
+.modal { background: var(--paper); border-radius: 16px; max-width: 700px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 32px; border: 1px solid var(--paper-dark); box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: fadeInUp 0.3s ease-out; }
+.modal h3 { font-family: 'Cormorant Garamond', serif; font-size: 26px; margin-bottom: 8px; }
+
+.version-card { background: white; border: 1px solid var(--paper-dark); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.version-card.current { border-color: var(--accent); border-width: 2px; }
+.version-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--paper-dark); }
+.version-reason { font-size: 12px; color: var(--ink-soft); font-style: italic; margin-top: 8px; padding: 8px; background: var(--paper); border-radius: 6px; }
+
+.layer-picker { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+.layer-picker-option { padding: 12px; border: 1px solid var(--paper-dark); background: white; border-radius: 10px; cursor: pointer; text-align: right; transition: all 0.2s; }
+.layer-picker-option:hover { border-color: var(--accent); transform: translateY(-1px); }
+.layer-picker-option .picker-name { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.layer-picker-option .picker-desc { font-size: 11px; color: var(--ink-soft); }
+
+.layer-loading { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 13px; font-style: italic; }
+.spinner { width: 16px; height: 16px; border: 2px solid var(--paper-dark); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+.chat-area { max-height: 500px; overflow-y: auto; margin-bottom: 16px; padding: 4px; }
+.message { margin-bottom: 16px; animation: fadeInUp 0.3s ease-out; }
+.message.user { text-align: left; }
+.message.user .bubble { background: var(--ink); color: var(--paper); display: inline-block; padding: 12px 16px; border-radius: 16px 16px 16px 4px; max-width: 75%; text-align: right; }
+.message.agent .bubble { background: white; border: 1px solid var(--paper-dark); padding: 16px 20px; border-radius: 16px 16px 4px 16px; max-width: 85%; line-height: 1.8; }
+
+.feedback-buttons { display: flex; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--paper-dark); }
+.feedback-btn { padding: 6px 12px; font-size: 11px; border-radius: 6px; cursor: pointer; border: 1px solid var(--paper-dark); background: var(--paper); color: var(--ink-soft); transition: all 0.2s; }
+.feedback-btn:hover { transform: translateY(-1px); }
+.feedback-btn.positive:hover { background: #d8e8d6; color: #3d6b35; border-color: #b9d6b3; }
+.feedback-btn.negative:hover { background: #f3d6d6; color: #8b3a3a; border-color: #e0b3b3; }
+.feedback-btn.given { pointer-events: none; opacity: 0.5; }
+.feedback-btn.given.was-positive { background: #d8e8d6; color: #3d6b35; border-color: #b9d6b3; }
+.feedback-btn.given.was-negative { background: #f3d6d6; color: #8b3a3a; border-color: #e0b3b3; }
+
+.refinement-notice { background: linear-gradient(135deg, #f4d03f, #d4af37); color: #5a4a14; padding: 12px 16px; border-radius: 10px; margin: 12px 0; font-size: 13px; text-align: center; font-weight: 500; animation: shimmer 2s ease-in-out; border: 1px solid #c9a961; }
+.consistency-notice { padding: 10px 14px; border-radius: 8px; margin: 8px 0; font-size: 12px; border-right: 3px solid; }
+.consistency-notice.passed { background: #d8e8d6; color: #3d6b35; border-color: var(--success); }
+.consistency-notice.warning { background: #fde9c8; color: #7a5a1a; border-color: var(--gold); }
+.endorsement-notice { background: linear-gradient(135deg, #b9d6b3, #87a878); color: #2d4a2c; padding: 10px 14px; border-radius: 8px; margin: 8px 0; font-size: 12px; text-align: center; font-weight: 500; border: 1px solid #87a878; animation: shimmer 1.5s ease-in-out; }
+
+.mode-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 8px; margin-bottom: 8px; }
+.mode-reactive { background: #d6e4ec; color: #2a5670; }
+.mode-active { background: #f5e6c8; color: #7a5a1a; }
+.mode-proactive { background: #d8e8d6; color: #3d6b35; }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 16px; background: var(--paper-dark); padding: 4px; border-radius: 10px; }
+.tab { flex: 1; padding: 10px; text-align: center; border-radius: 7px; cursor: pointer; font-size: 13px; background: transparent; color: var(--ink-soft); border: none; transition: all 0.2s; }
+.tab.active { background: white; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+
+.hidden { display: none !important; }
+
+.alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; }
+.alert-success { background: #d8e8d6; color: #3d6b35; border: 1px solid #b9d6b3; }
+.alert-error { background: #f3d6d6; color: #8b3a3a; border: 1px solid #e0b3b3; }
+.alert-info { background: #d6e4ec; color: #2a5670; border: 1px solid #b3cad9; }
+
+.progress { background: var(--paper-dark); height: 6px; border-radius: 3px; overflow: hidden; margin: 16px 0; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--layer-1), var(--layer-2), var(--layer-3), var(--layer-4)); width: 0%; transition: width 0.5s ease-out; }
+
+.agent-header { background: linear-gradient(135deg, var(--ink) 0%, var(--accent) 100%); color: white; padding: 20px 24px; border-radius: 16px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; animation: fadeInUp 0.4s ease-out; }
+.agent-header-info h3 { font-family: 'Cormorant Garamond', serif; font-size: 24px; margin-bottom: 2px; }
+.agent-header-info p { font-size: 12px; opacity: 0.85; font-style: italic; }
+.agent-stats { display: flex; gap: 16px; align-items: center; }
+.stat-item { text-align: center; }
+.stat-value { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; }
+.stat-label { font-size: 10px; opacity: 0.75; text-transform: uppercase; letter-spacing: 1px; }
+
+/* 🆕 صفحه آمار */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+
+.stat-card {
+  background: white; border-radius: 12px; padding: 20px;
+  border: 1px solid var(--paper-dark); text-align: center;
+}
+
+.stat-card-value { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 600; color: var(--ink); }
+.stat-card-label { font-size: 11px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+.stat-card-subtext { font-size: 11px; color: var(--accent); margin-top: 6px; font-style: italic; }
+
+.layer-stats {
+  background: white; border-radius: 12px; padding: 20px;
+  border: 1px solid var(--paper-dark); margin-bottom: 16px;
+}
+
+.layer-stat-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px dashed var(--paper-dark);
+}
+
+.layer-stat-row:last-child { border-bottom: none; }
+
+.layer-stat-info { display: flex; align-items: center; gap: 10px; }
+.layer-stat-bar { flex: 1; max-width: 200px; height: 8px; background: var(--paper-dark); border-radius: 4px; overflow: hidden; margin-right: 16px; }
+.layer-stat-fill { height: 100%; transition: width 0.5s ease-out; }
+
+/* 🆕 PDF Print Mode */
+@media print {
+  .sidebar, .agent-header, .section h2, .description, footer,
+  .action-buttons, .feedback-buttons, .chat-area, .tabs,
+  #input-area, #proactive-area, .modal-overlay, body::before,
+  .version-history-btn { display: none !important; }
+  
+  body { background: white !important; }
+  .app-layout { display: block !important; grid-template-columns: 1fr !important; }
+  .main-content { padding: 0 !important; }
+  .section { background: white !important; border: none !important; padding: 16px !important; box-shadow: none !important; }
+  .layer-card { page-break-inside: avoid; box-shadow: none !important; }
+  
+  .print-only { display: block !important; }
+  .print-header {
+    text-align: center; padding: 40px 20px; margin-bottom: 20px;
+    border-bottom: 2px solid var(--accent);
+  }
+  .print-header h1 { font-family: 'Cormorant Garamond', serif; font-size: 36px; margin-bottom: 8px; }
+  .print-header .identity { font-size: 18px; color: var(--accent); }
+  .print-header .description { font-size: 13px; color: var(--ink-soft); margin-top: 12px; }
+  .print-footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--paper-dark); font-size: 11px; color: var(--ink-soft); }
+}
+
+.print-only { display: none; }
+
+footer { text-align: center; padding: 32px 0 16px; font-size: 12px; color: var(--ink-soft); font-style: italic; }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--accent-soft); border-radius: 4px; }
+
+@media (max-width: 800px) {
+  .app-layout { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; border-left: none; border-bottom: 1px solid var(--paper-dark); }
+  .main-content { padding: 20px; }
+  .landing-hero h1 { font-size: 36px; }
+  .theory-section { grid-template-columns: 1fr; }
+  .modes-grid { grid-template-columns: 1fr; }
+  .section { padding: 20px; }
+  .input-group { flex-direction: column; }
+  .agent-header { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- 🆕 هدر چاپ (فقط هنگام Print دیده می‌شود) -->
+<div class="print-only print-header">
+  <h1 class="font-serif" id="print-title">Beautiful Mind AI</h1>
+  <div class="identity" id="print-identity"></div>
+  <div class="description" id="print-description"></div>
+</div>
+
+<div class="app-layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-header" onclick="goHome()">
+      <div class="logo-mark"></div>
+      <h2 class="font-serif">Beautiful Mind</h2>
+      <p class="tagline">v۰.۵ — روز ۴</p>
+    </div>
+
+    <button class="btn-new-agent" onclick="startWizard()">
+      ✦ ساخت Agent جدید
+    </button>
+
+    <div class="agent-list-title">Agent های شما</div>
+    <div id="agent-list"></div>
+  </aside>
+
+  <main class="main-content">
+    
+    <div class="api-section" id="api-section">
+      <h3 class="font-serif">۱. کلید API Claude خود را وارد کنید</h3>
+      <p>کلید API شما فقط در مرورگر ذخیره می‌شود.</p>
+      <div class="input-group">
+        <input type="password" id="api-key" placeholder="sk-ant-..." autocomplete="off"/>
+        <button onclick="saveApiKey()">ذخیره</button>
+      </div>
+      <div id="api-alert"></div>
+    </div>
+
+    <div id="landing-page" class="landing-page hidden">
+      <div class="landing-hero">
+        <span class="landing-badge">بر اساس کتاب «A Beautiful Mind in the AI Era»</span>
+        <h1 class="font-serif">
+          هوش مصنوعی با <span class="accent">هویت</span>،<br/>
+          نه فقط پاسخگو
+        </h1>
+        <p class="lead">
+          Agent هایی بسازید که ذهن چهار لایه‌ای دارند، از بازخورد یاد می‌گیرند، 
+          و در سه حالت متفاوت با شما تعامل می‌کنند.
+        </p>
+      </div>
+
+      <div class="theory-section">
+        <div class="theory-card">
+          <div class="theory-card-icon" style="background: var(--layer-1); color: white;">🌑</div>
+          <h3 class="font-serif">چهار لایه ذهن</h3>
+          <p>هر Agent از چهار لایه ساخته می‌شود.</p>
+        </div>
+        <div class="theory-card">
+          <div class="theory-card-icon" style="background: var(--accent); color: white;">🎯</div>
+          <h3 class="font-serif">هویت عاملیتی</h3>
+          <p>هر Agent یک نقش قابل عمل دارد.</p>
+        </div>
+        <div class="theory-card">
+          <div class="theory-card-icon" style="background: var(--gold); color: white;">✨</div>
+          <h3 class="font-serif">یادگیری از بازخورد</h3>
+          <p>Agent با بازخورد شما تعاریفش را تدقیق می‌کند.</p>
+        </div>
+        <div class="theory-card">
+          <div class="theory-card-icon" style="background: var(--layer-3); color: white;">🔄</div>
+          <h3 class="font-serif">سه حالت تعامل</h3>
+          <p>Reactive، Active، و Proactive.</p>
+        </div>
+      </div>
+
+      <div class="modes-section">
+        <h2 class="font-serif">سه حالت تعامل</h2>
+        <div class="modes-grid">
+          <div class="mode-card"><div class="mode-icon">🔵</div><h4 class="font-serif">Reactive</h4><p>سؤال می‌پرسید، Agent پاسخ می‌دهد.</p></div>
+          <div class="mode-card"><div class="mode-icon">🟡</div><h4 class="font-serif">Active</h4><p>درخواست می‌دهید، طرح می‌سازد.</p></div>
+          <div class="mode-card"><div class="mode-icon">🟢</div><h4 class="font-serif">Proactive</h4><p>خودش پیامی می‌فرستد.</p></div>
+        </div>
+      </div>
+
+      <div class="templates-section">
+        <h2 class="font-serif">شروع سریع با Template</h2>
+        <p class="templates-subtitle">یکی از این Agent های آماده را با یک کلیک بسازید</p>
+        <div class="templates-grid" id="templates-grid"></div>
+      </div>
+
+      <div class="main-cta">
+        <button class="btn-primary-large" onclick="startWizard()">
+          یا Agent خود را از صفر بسازید ←
+        </button>
+      </div>
+    </div>
+
+    <div id="wizard-container" class="hidden">
+      <div class="wizard-container">
+        <div class="wizard-progress">
+          <div class="wizard-step-indicator" id="step-1-indicator">۱</div>
+          <div class="wizard-step-line" id="line-1-2"></div>
+          <div class="wizard-step-indicator" id="step-2-indicator">۲</div>
+          <div class="wizard-step-line" id="line-2-3"></div>
+          <div class="wizard-step-indicator" id="step-3-indicator">۳</div>
+          <div class="wizard-step-line" id="line-3-4"></div>
+          <div class="wizard-step-indicator" id="step-4-indicator">۴</div>
+        </div>
+
+        <div id="wizard-step-1" class="wizard-step">
+          <h3 class="font-serif">گام ۱: هویت عاملیتی Agent شما چیست؟</h3>
+          <div class="hint">💡 یک نقش قابل عمل: معلم زبان، مربی ورزش، مشاور.</div>
+          <p style="font-size: 12px; color: var(--ink-soft); margin-bottom: 8px;">نمونه‌ها:</p>
+          <div class="wizard-examples">
+            <div class="example-chip" onclick="setIdentityExample('معلم زبان انگلیسی')">معلم زبان انگلیسی</div>
+            <div class="example-chip" onclick="setIdentityExample('مربی پرورش اندام')">مربی پرورش اندام</div>
+            <div class="example-chip" onclick="setIdentityExample('مشاور کسب‌وکار')">مشاور کسب‌وکار</div>
+            <div class="example-chip" onclick="setIdentityExample('راهنمای مطالعه')">راهنمای مطالعه</div>
+          </div>
+          <div class="field"><input type="text" id="wizard-identity" placeholder="مثلا: معلم زبان انگلیسی"/></div>
+          <div class="wizard-buttons">
+            <button class="btn-secondary" onclick="cancelWizard()">انصراف</button>
+            <button onclick="wizardNext(1)">گام بعد ←</button>
+          </div>
+        </div>
+
+        <div id="wizard-step-2" class="wizard-step hidden">
+          <h3 class="font-serif">گام ۲: توصیف عمیق‌تر</h3>
+          <div class="hint">💡 سبک کار، رویکرد، یا فلسفه Agent را بنویسید.</div>
+          <div class="field"><textarea id="wizard-description" rows="5" placeholder="مثلا: معلمی با روش مکالمه‌محور..."></textarea></div>
+          <div class="wizard-buttons">
+            <button class="btn-secondary" onclick="wizardBack(2)">→ گام قبل</button>
+            <button onclick="wizardNext(2)">گام بعد ←</button>
+          </div>
+        </div>
+
+        <div id="wizard-step-3" class="wizard-step hidden">
+          <h3 class="font-serif">گام ۳: مخاطب هدف</h3>
+          <div class="hint">💡 چه کسانی استفاده می‌کنند؟</div>
+          <div class="field"><input type="text" id="wizard-audience" placeholder="مثلا: بزرگسالان فارسی‌زبان"/></div>
+          <div class="wizard-buttons">
+            <button class="btn-secondary" onclick="wizardBack(3)">→ گام قبل</button>
+            <button onclick="wizardNext(3)">گام بعد ←</button>
+          </div>
+        </div>
+
+        <div id="wizard-step-4" class="wizard-step hidden">
+          <h3 class="font-serif">گام ۴: مرور و ساخت</h3>
+          <div class="hint">💡 ساخت چهار لایه حدود ۳۰-۶۰ ثانیه طول می‌کشد.</div>
+          <div id="wizard-summary" style="background: white; padding: 20px; border-radius: 12px; border: 1px solid var(--paper-dark); margin-bottom: 16px;"></div>
+          <div class="wizard-buttons">
+            <button class="btn-secondary" onclick="wizardBack(4)">→ گام قبل</button>
+            <button onclick="wizardBuild()" id="wizard-build-btn">✦ ساخت Agent</button>
+          </div>
+          <div class="progress hidden" id="wizard-progress-bar-container"><div class="progress-bar" id="wizard-progress-bar"></div></div>
+          <div id="wizard-build-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden" id="agent-view">
+      <div class="agent-header" id="agent-header"></div>
+
+      <!-- 🆕 صفحه آمار -->
+      <div class="section hidden" id="stats-section">
+        <div class="section-header">
+          <h2 class="font-serif">📊 آمار Agent</h2>
+          <button class="action-btn" onclick="hideStats()">✕ بستن</button>
+        </div>
+        <div id="stats-content"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h2 class="font-serif">ذهن چهار لایه‌ای</h2>
+          <!-- 🆕 دکمه‌های اقدام -->
+          <div class="action-buttons">
+            <button class="action-btn" onclick="showStats()">📊 آمار</button>
+            <button class="action-btn" onclick="exportToPrint()">📄 PDF</button>
+            <button class="action-btn" onclick="shareAgent()">🔗 اشتراک</button>
+          </div>
+        </div>
+        <p class="description">
+          ✨ تدقیق‌شده · 🌟 تأیید شده · 🔒 سقف رسیده
+        </p>
+        <div class="layers-grid" id="layers-display"></div>
+      </div>
+
+      <div class="section">
+        <h2 class="font-serif">تعامل با Agent</h2>
+        <p class="description">
+          بعد از هر پاسخ، با ✅ یا ❌ بازخورد دهید.
+        </p>
+
+        <div class="tabs">
+          <button class="tab active" onclick="setMode('reactive', event)">🔵 سؤال بپرس</button>
+          <button class="tab" onclick="setMode('active', event)">🟡 طرح بخواه</button>
+          <button class="tab" onclick="setMode('proactive', event)">🟢 پیام دریافت کن</button>
+        </div>
+
+        <div class="chat-area" id="chat-area"></div>
+
+        <div id="input-area">
+          <div class="input-group">
+            <textarea id="user-input" placeholder="پیام خود را بنویسید..." rows="2"
+              onkeydown="if(event.key==='Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); }"></textarea>
+            <button onclick="sendMessage()" id="send-btn">ارسال</button>
+          </div>
+        </div>
+
+        <div id="proactive-area" class="hidden">
+          <button onclick="triggerProactive()" class="btn-secondary">
+            🟢 شبیه‌سازی محرک Proactive
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Beautiful Mind AI v0.5 — روز ۴: PDF + اشتراک‌گذاری + آمار
+    </footer>
+
+  </main>
+
+</div>
+
+<!-- مدال‌ها -->
+<div class="modal-overlay" id="version-modal">
+  <div class="modal">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h3 class="font-serif" id="modal-title">تاریخچه نسخه‌ها</h3>
+      <button class="btn-secondary" onclick="closeVersionModal()" style="padding: 6px 12px; font-size: 12px;">بستن</button>
+    </div>
+    <div id="version-list"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="feedback-modal">
+  <div class="modal" style="max-width: 500px;">
+    <h3 class="font-serif" style="margin-bottom: 12px;">چه چیزی نیاز به اصلاح دارد؟</h3>
+    <textarea id="feedback-text" placeholder="مثلا: روش تو خیلی کلی است..." rows="4"></textarea>
+    <div style="display: flex; gap: 8px; margin-top: 16px;">
+      <button onclick="submitNegativeFeedback()">ثبت بازخورد</button>
+      <button class="btn-secondary" onclick="closeFeedbackModal()">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="layer-picker-modal">
+  <div class="modal" style="max-width: 600px;">
+    <h3 class="font-serif" style="margin-bottom: 8px;">این بازخورد به کدام لایه مربوط است؟</h3>
+    <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 16px;">نتوانستم با اطمینان تشخیص دهم.</p>
+    <div class="layer-picker">
+      <div class="layer-picker-option layer-1" onclick="manualPickLayer('layer1')">
+        <div class="picker-name">🌑 استعاره‌ها</div>
+        <div class="picker-desc">تصویر ذهنی، تشبیه</div>
+      </div>
+      <div class="layer-picker-option layer-2" onclick="manualPickLayer('layer2')">
+        <div class="picker-name">🌅 جهان‌بینی</div>
+        <div class="picker-desc">باور، فلسفه</div>
+      </div>
+      <div class="layer-picker-option layer-3" onclick="manualPickLayer('layer3')">
+        <div class="picker-name">🛠️ رویه‌ها</div>
+        <div class="picker-desc">روش، چارچوب</div>
+      </div>
+      <div class="layer-picker-option layer-4" onclick="manualPickLayer('layer4')">
+        <div class="picker-name">⚡ اقدامات</div>
+        <div class="picker-desc">عمل، تمرین</div>
+      </div>
+    </div>
+    <div style="margin-top: 16px;">
+      <button class="btn-secondary" onclick="closeLayerPicker()" style="width: 100%;">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🆕 مدال اشتراک‌گذاری -->
+<div class="modal-overlay" id="share-modal">
+  <div class="modal" style="max-width: 600px;">
+    <h3 class="font-serif" style="margin-bottom: 8px;">🔗 اشتراک‌گذاری Agent</h3>
+    <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 16px;">
+      این لینک شامل خود Agent است. هر کسی که آن را باز کند، می‌تواند Agent را ببیند (فقط خواندنی).
+      گیرنده برای تعامل نیاز به API key خود دارد.
+    </p>
+    
+    <div style="background: white; padding: 12px; border-radius: 8px; border: 1px solid var(--paper-dark); margin-bottom: 12px;">
+      <div style="font-size: 11px; color: var(--ink-soft); margin-bottom: 6px;">لینک اشتراک:</div>
+      <textarea id="share-url" rows="3" readonly style="font-family: monospace; font-size: 11px; direction: ltr; text-align: left;"></textarea>
+    </div>
+    
+    <div id="share-info" style="font-size: 12px; color: var(--ink-soft); margin-bottom: 16px;"></div>
+    
+    <div style="display: flex; gap: 8px;">
+      <button onclick="copyShareLink()" id="copy-btn">📋 کپی لینک</button>
+      <button class="btn-secondary" onclick="closeShareModal()">بستن</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// State
+// ============================================================
+let API_KEY = '';
+let agents = {};
+let currentAgentId = null;
+let currentMode = 'reactive';
+let pendingFeedbackMsgId = null;
+let pendingFeedbackContent = null;
+let wizardData = {};
+let isReadOnlyMode = false;  // 🆕 برای Agent های اشتراک‌گذاری شده
+
+const MODEL = 'claude-sonnet-4-5';
+const STORAGE_KEY_AGENTS = 'beautiful_mind_agents';
+const STORAGE_KEY_API = 'claude_api_key';
+const STORAGE_KEY_CURRENT = 'beautiful_mind_current_agent';
+
+const FEEDBACK_THRESHOLD = 2;
+const ENDORSEMENT_THRESHOLD = 3;
+const MAX_REFINEMENTS = 5;
+
+// ============================================================
+// Templates
+// ============================================================
+const TEMPLATES = [
+  { emoji: '👨‍🏫', identity: 'معلم زبان انگلیسی', description: 'معلمی با روش مکالمه‌محور و رویکرد فرهنگ‌محور.', audience: 'بزرگسالان فارسی‌زبان در سطح متوسط', desc: 'یاددهنده زبان از طریق گفت‌وگو' },
+  { emoji: '🏃', identity: 'مربی پرورش اندام', description: 'مربی با رویکرد علمی و شخصی‌سازی.', audience: 'بزرگسالان ۲۵-۴۵ ساله', desc: 'تناسب اندام پایدار و علمی' },
+  { emoji: '💼', identity: 'مشاور کسب‌وکار', description: 'مشاوری که به استراتژی تمرکز می‌کند.', audience: 'بنیان‌گذاران استارتاپ‌ها', desc: 'استراتژی برای کسب‌وکارهای کوچک' },
+  { emoji: '📚', identity: 'راهنمای مطالعه', description: 'راهنمای یادگیری عمیق.', audience: 'دانش‌آموزان و دانشجویان', desc: 'یادگیری عمیق به جای حفظ' },
+  { emoji: '🥗', identity: 'مشاور تغذیه', description: 'تغذیه را با سبک زندگی می‌بیند.', audience: 'بزرگسالان شاغل', desc: 'تغذیه سالم با زندگی واقعی' },
+  { emoji: '🧘', identity: 'راهنمای ذهن‌آگاهی', description: 'ذهن‌آگاهی به‌عنوان مهارت روزمره.', audience: 'افراد پرمشغله', desc: 'آرامش در زندگی پرمشغله' }
+];
+
+// ============================================================
+// Storage
+// ============================================================
+function saveAgentsToStorage() {
+  if (isReadOnlyMode) return;  // در حالت اشتراکی ذخیره نمی‌کنیم
+  try { localStorage.setItem(STORAGE_KEY_AGENTS, JSON.stringify(agents)); }
+  catch (err) { console.error('خطا:', err); }
+}
+
+function loadAgentsFromStorage() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY_AGENTS);
+    if (data) {
+      agents = JSON.parse(data);
+      Object.values(agents).forEach(a => {
+        if (!a.feedbacks) a.feedbacks = [];
+        Object.values(a.layers || {}).forEach(layer => {
+          if (!layer.version) layer.version = 1;
+          if (!layer.history) layer.history = [];
+          if (!layer.endorsements) layer.endorsements = 0;
+          if (!layer.consistencyWarnings) layer.consistencyWarnings = [];
+        });
+      });
+    }
+  } catch (err) { agents = {}; }
+}
+
+function saveCurrentAgent() {
+  if (isReadOnlyMode) return;
+  if (currentAgentId) localStorage.setItem(STORAGE_KEY_CURRENT, currentAgentId);
+}
+
+// ============================================================
+// راه‌اندازی
+// ============================================================
+window.addEventListener('load', () => {
+  renderTemplates();
+  
+  // 🆕 بررسی Agent اشتراکی در URL
+  const sharedAgent = getSharedAgentFromURL();
+  if (sharedAgent) {
+    isReadOnlyMode = true;
+    
+    // افزودن Agent اشتراکی
+    agents[sharedAgent.id] = sharedAgent;
+    
+    // اگر API key داریم، بدون درخواست ادامه بدیم
+    const savedKey = localStorage.getItem(STORAGE_KEY_API);
+    if (savedKey) API_KEY = savedKey;
+    
+    document.getElementById('api-section').classList.add('hidden');
+    
+    // بقیه Agent ها رو هم لود کنیم
+    loadAgentsFromStorage();
+    agents[sharedAgent.id] = sharedAgent;  // اطمینان از وجود
+    
+    renderAgentList();
+    selectAgent(sharedAgent.id);
+    
+    // پیغام به کاربر
+    setTimeout(() => {
+      alert('این Agent به‌صورت اشتراکی برای شما ارسال شده. می‌توانید آن را ببینید اما برای تعامل نیاز به API key خود دارید.');
+    }, 500);
+    
+    return;
+  }
+  
+  const savedKey = localStorage.getItem(STORAGE_KEY_API);
+  if (savedKey) {
+    API_KEY = savedKey;
+    document.getElementById('api-section').classList.add('hidden');
+    loadAgentsFromStorage();
+    renderAgentList();
+    
+    const lastAgentId = localStorage.getItem(STORAGE_KEY_CURRENT);
+    if (lastAgentId && agents[lastAgentId]) {
+      selectAgent(lastAgentId);
+    } else {
+      showLandingPage();
+    }
+  }
+});
+
+function saveApiKey() {
+  const key = document.getElementById('api-key').value.trim();
+  const alertDiv = document.getElementById('api-alert');
+  
+  if (!key.startsWith('sk-ant-')) {
+    alertDiv.innerHTML = '<div class="alert alert-error">کلید API باید با sk-ant- شروع شود.</div>';
+    return;
+  }
+  
+  API_KEY = key;
+  localStorage.setItem(STORAGE_KEY_API, key);
+  alertDiv.innerHTML = '<div class="alert alert-success">✓ کلید ذخیره شد.</div>';
+  
+  setTimeout(() => {
+    document.getElementById('api-section').classList.add('hidden');
+    loadAgentsFromStorage();
+    renderAgentList();
+    showLandingPage();
+  }, 800);
+}
+
+// ============================================================
+// Templates & Wizard
+// ============================================================
+function renderTemplates() {
+  const grid = document.getElementById('templates-grid');
+  grid.innerHTML = TEMPLATES.map((t, idx) => `
+    <div class="template-card" onclick="useTemplate(${idx})">
+      <div class="template-emoji">${t.emoji}</div>
+      <div class="template-name">${escapeHtml(t.identity)}</div>
+      <div class="template-desc">${escapeHtml(t.desc)}</div>
+      <div class="template-cta"><span>ساخت با یک کلیک</span><span>←</span></div>
+    </div>
+  `).join('');
+}
+
+function useTemplate(idx) {
+  const t = TEMPLATES[idx];
+  if (!t) return;
+  wizardData = { identity: t.identity, description: t.description, audience: t.audience };
+  showWizard();
+  goToWizardStep(4);
+  updateWizardSummary();
+}
+
+function showLandingPage() {
+  document.getElementById('landing-page').classList.remove('hidden');
+  document.getElementById('wizard-container').classList.add('hidden');
+  document.getElementById('agent-view').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome() {
+  if (currentAgentId && agents[currentAgentId]) selectAgent(currentAgentId);
+  else showLandingPage();
+}
+
+function startWizard() {
+  if (isReadOnlyMode) {
+    alert('در حالت اشتراکی نمی‌توانید Agent جدید بسازید. ابتدا با کلید API خود وارد شوید.');
+    return;
+  }
+  wizardData = {};
+  document.getElementById('wizard-identity').value = '';
+  document.getElementById('wizard-description').value = '';
+  document.getElementById('wizard-audience').value = '';
+  showWizard();
+  goToWizardStep(1);
+}
+
+function showWizard() {
+  document.getElementById('landing-page').classList.add('hidden');
+  document.getElementById('agent-view').classList.add('hidden');
+  document.getElementById('wizard-container').classList.remove('hidden');
+}
+
+function cancelWizard() {
+  if (currentAgentId && agents[currentAgentId]) selectAgent(currentAgentId);
+  else showLandingPage();
+}
+
+function goToWizardStep(step) {
+  for (let i = 1; i <= 4; i++) document.getElementById(`wizard-step-${i}`).classList.add('hidden');
+  document.getElementById(`wizard-step-${step}`).classList.remove('hidden');
+  
+  for (let i = 1; i <= 4; i++) {
+    const indicator = document.getElementById(`step-${i}-indicator`);
+    indicator.classList.remove('active', 'completed');
+    if (i < step) indicator.classList.add('completed');
+    else if (i === step) indicator.classList.add('active');
+  }
+  
+  for (let i = 1; i <= 3; i++) {
+    const line = document.getElementById(`line-${i}-${i+1}`);
+    if (line) line.classList.toggle('completed', i < step);
+  }
+  
+  if (wizardData.identity) document.getElementById('wizard-identity').value = wizardData.identity;
+  if (wizardData.description) document.getElementById('wizard-description').value = wizardData.description;
+  if (wizardData.audience) document.getElementById('wizard-audience').value = wizardData.audience;
+  
+  if (step === 4) updateWizardSummary();
+}
+
+function setIdentityExample(text) { document.getElementById('wizard-identity').value = text; }
+
+function wizardNext(currentStep) {
+  if (currentStep === 1) {
+    const identity = document.getElementById('wizard-identity').value.trim();
+    if (!identity) { alert('لطفاً هویت عاملیتی را وارد کنید.'); return; }
+    wizardData.identity = identity;
+  } else if (currentStep === 2) {
+    wizardData.description = document.getElementById('wizard-description').value.trim();
+  } else if (currentStep === 3) {
+    wizardData.audience = document.getElementById('wizard-audience').value.trim();
+  }
+  goToWizardStep(currentStep + 1);
+}
+
+function wizardBack(currentStep) {
+  if (currentStep === 2) wizardData.description = document.getElementById('wizard-description').value.trim();
+  if (currentStep === 3) wizardData.audience = document.getElementById('wizard-audience').value.trim();
+  goToWizardStep(currentStep - 1);
+}
+
+function updateWizardSummary() {
+  document.getElementById('wizard-summary').innerHTML = `
+    <div style="margin-bottom: 12px;">
+      <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-soft); margin-bottom: 4px;">هویت عاملیتی</div>
+      <div style="font-weight: 500;">${escapeHtml(wizardData.identity || '-')}</div>
+    </div>
+    <div style="margin-bottom: 12px;">
+      <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-soft); margin-bottom: 4px;">توصیف</div>
+      <div style="font-size: 13px; color: var(--ink-soft); line-height: 1.7;">${escapeHtml(wizardData.description || '(بدون توصیف)')}</div>
+    </div>
+    <div>
+      <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-soft); margin-bottom: 4px;">مخاطب هدف</div>
+      <div style="font-size: 13px; color: var(--ink-soft);">${escapeHtml(wizardData.audience || '(عمومی)')}</div>
+    </div>
+  `;
+}
+
+async function wizardBuild() {
+  const identity = wizardData.identity;
+  const description = wizardData.description || '';
+  const audience = wizardData.audience || '';
+  
+  if (!identity) {
+    document.getElementById('wizard-build-status').innerHTML = '<div class="alert alert-error">هویت عاملیتی لازم است.</div>';
+    return;
+  }
+  
+  const agentId = generateAgentId();
+  const newAgent = {
+    id: agentId, identity, description, audience,
+    layers: {}, conversation: [], feedbacks: [],
+    createdAt: Date.now(), layersBuilt: 0
+  };
+  
+  agents[agentId] = newAgent;
+  currentAgentId = agentId;
+  saveAgentsToStorage();
+  saveCurrentAgent();
+  renderAgentList();
+  
+  document.getElementById('wizard-build-btn').disabled = true;
+  document.getElementById('wizard-progress-bar-container').classList.remove('hidden');
+  document.getElementById('wizard-build-status').innerHTML = '<div class="alert alert-info">⏳ در حال ساخت ذهن چهار لایه‌ای...</div>';
+  
+  const layerDefs = [
+    { key: 'layer1', number: '۱', name: 'استعاره‌ها و اسطوره‌ها', nameEn: 'Metaphors & Myths', style: 'روایی، استعاری.', question: 'استعاره بنیادین این Agent چیست؟' },
+    { key: 'layer2', number: '۲', name: 'جهان‌بینی', nameEn: 'Worldview', style: 'فلسفی، باوری.', question: 'باور بنیادین این Agent چیست؟' },
+    { key: 'layer3', number: '۳', name: 'رویه‌ها و قواعد', nameEn: 'Procedures & Patterns', style: 'روشی، ساختاریافته.', question: 'روش اصلی این Agent چیست؟' },
+    { key: 'layer4', number: '۴', name: 'رفتارها و اقدامات', nameEn: 'Tangibles & Actions', style: 'عملی، عینی.', question: 'اقدامات روزانه این Agent چیست؟' }
+  ];
+  
+  document.getElementById('wizard-container').classList.add('hidden');
+  document.getElementById('agent-view').classList.remove('hidden');
+  renderAgentHeader();
+  renderLayersPlaceholders(layerDefs);
+  
+  try {
+    let previousLayers = '';
+    
+    for (let i = 0; i < layerDefs.length; i++) {
+      const layer = layerDefs[i];
+      
+      const systemPrompt = `تو یک موتور تعریف‌سازی بر اساس نظریه «ذهن معمارانه» هستی. خروجی همیشه JSON معتبر است.`;
+      const userPrompt = `# Agent
+هویت: ${identity}
+${description ? 'توصیف: ' + description : ''}
+${audience ? 'مخاطب: ' + audience : ''}
+
+# لایه فعلی
+لایه ${layer.number}: ${layer.name}
+سبک: ${layer.style}
+پرسش: ${layer.question}
+
+${previousLayers ? '# لایه‌های قبلی\n' + previousLayers : ''}
+
+# دستور
+خروجی JSON:
+{
+  "concept_name": "نام مفهوم",
+  "essence": "ذات",
+  "mechanism": "مکانیسم",
+  "outcome": "برآمد",
+  "integrated": "تعریف یکپارچه"
+}
+
+فقط JSON برگردان.`;
+      
+      try {
+        const response = await callClaude(systemPrompt, userPrompt, 1024);
+        const data = extractJSON(response);
+        
+        agents[agentId].layers[layer.key] = {
+          number: layer.number, name: layer.name, nameEn: layer.nameEn,
+          version: 1, history: [], endorsements: 0, consistencyWarnings: [],
+          ...data
+        };
+        agents[agentId].layersBuilt = i + 1;
+        saveAgentsToStorage();
+        renderAgentLayers();
+        previousLayers += `\nلایه ${layer.number}: ${data.integrated}\n`;
+      } catch (err) { console.error('خطا در لایه ' + layer.number, err); }
+    }
+    
+    renderAgentHeader();
+    renderAgentList();
+  } catch (err) { console.error('خطا:', err); }
+}
+
+// ============================================================
+// Claude API
+// ============================================================
+async function callClaude(systemPrompt, userMessage, maxTokens = 2048) {
+  if (!API_KEY) throw new Error('کلید API تنظیم نشده. لطفاً وارد شوید.');
+  
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': API_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: MODEL, max_tokens: maxTokens, system: systemPrompt,
+      messages: [{ role: 'user', content: userMessage }]
+    })
+  });
+  
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error?.message || 'خطا در ارتباط با Claude API');
+  }
+  
+  const data = await response.json();
+  return data.content[0].text;
+}
+
+function extractJSON(text) {
+  text = text.trim();
+  text = text.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '');
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start === -1 || end === -1) throw new Error('JSON معتبر در پاسخ یافت نشد');
+  return JSON.parse(text.substring(start, end + 1));
+}
+
+// ============================================================
+// مدیریت Agent ها
+// ============================================================
+function generateAgentId() { return 'agent_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5); }
+function generateMessageId() { return 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5); }
+
+function getAgentInitial(identity) {
+  if (!identity) return '?';
+  return identity.trim().split(/\s+/)[0].charAt(0);
+}
+
+function renderAgentList() {
+  const list = document.getElementById('agent-list');
+  const ids = Object.keys(agents);
+  
+  if (ids.length === 0) {
+    list.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--ink-soft); font-size: 12px; font-style: italic;">هنوز Agent ای نساخته‌اید</div>';
+    return;
+  }
+  
+  list.innerHTML = ids.map(id => {
+    const a = agents[id];
+    const isActive = id === currentAgentId;
+    const conversationCount = (a.conversation || []).length;
+    const initial = getAgentInitial(a.identity);
+    const refinements = countRefinements(a);
+    const endorsements = countEndorsements(a);
+    
+    let metaText = conversationCount > 0 ? conversationCount + ' پیام' : 'بدون مکالمه';
+    if (refinements > 0) metaText += ' · ✨' + refinements;
+    if (endorsements > 0) metaText += ' · 🌟' + endorsements;
+    if (a.isShared) metaText += ' · 🔗 اشتراکی';
+    
+    return `
+      <div class="agent-item ${isActive ? 'active' : ''}" onclick="selectAgent('${id}')">
+        <div class="agent-avatar">${initial}</div>
+        <div class="agent-info">
+          <div class="agent-name">${escapeHtml(a.identity)}</div>
+          <div class="agent-meta">${metaText}</div>
+        </div>
+        <button class="agent-delete" onclick="deleteAgent('${id}', event)" title="حذف">×</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function countRefinements(agent) {
+  if (!agent || !agent.layers) return 0;
+  let count = 0;
+  Object.values(agent.layers).forEach(layer => {
+    if (layer && layer.version > 1) count += (layer.version - 1);
+  });
+  return count;
+}
+
+function countEndorsements(agent) {
+  if (!agent || !agent.layers) return 0;
+  let count = 0;
+  Object.values(agent.layers).forEach(layer => {
+    if (layer && layer.endorsements >= ENDORSEMENT_THRESHOLD) count++;
+  });
+  return count;
+}
+
+function selectAgent(agentId) {
+  if (!agents[agentId]) return;
+  currentAgentId = agentId;
+  saveCurrentAgent();
+  renderAgentList();
+  
+  document.getElementById('landing-page').classList.add('hidden');
+  document.getElementById('wizard-container').classList.add('hidden');
+  document.getElementById('agent-view').classList.remove('hidden');
+  document.getElementById('stats-section').classList.add('hidden');
+  
+  renderAgentHeader();
+  renderAgentLayers();
+  renderConversation();
+  
+  // 🆕 به‌روزرسانی هدر چاپ
+  updatePrintHeader();
+  
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteAgent(agentId, event) {
+  event.stopPropagation();
+  if (!confirm('آیا مطمئنید می‌خواهید این Agent را حذف کنید؟')) return;
+  
+  delete agents[agentId];
+  saveAgentsToStorage();
+  
+  if (currentAgentId === agentId) {
+    currentAgentId = null;
+    localStorage.removeItem(STORAGE_KEY_CURRENT);
+    showLandingPage();
+  }
+  
+  renderAgentList();
+}
+
+function renderLayersPlaceholders(layerDefs) {
+  const html = layerDefs.map((layer, i) => `
+    <div class="layer-card layer-${i+1}">
+      <div class="layer-header">
+        <div class="layer-header-info">
+          <div class="layer-number">${layer.number}</div>
+          <div>
+            <div class="layer-title font-serif">${layer.name}</div>
+            <div class="layer-subtitle">${layer.nameEn}</div>
+          </div>
+        </div>
+      </div>
+      <div class="layer-content">
+        <div class="layer-loading"><div class="spinner"></div><span>در حال ساخت...</span></div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('layers-display').innerHTML = html;
+}
+
+function renderAgentHeader() {
+  const a = agents[currentAgentId];
+  if (!a) return;
+  
+  const conversationCount = (a.conversation || []).length;
+  const layersBuilt = a.layersBuilt || 0;
+  const refinements = countRefinements(a);
+  const endorsements = countEndorsements(a);
+  
+  document.getElementById('agent-header').innerHTML = `
+    <div class="agent-header-info">
+      <h3 class="font-serif">${escapeHtml(a.identity)}${a.isShared ? ' 🔗' : ''}</h3>
+      <p>${escapeHtml(a.description || 'بدون توصیف')}</p>
+    </div>
+    <div class="agent-stats">
+      <div class="stat-item"><div class="stat-value">${layersBuilt}/۴</div><div class="stat-label">لایه</div></div>
+      <div class="stat-item"><div class="stat-value">${conversationCount}</div><div class="stat-label">پیام</div></div>
+      <div class="stat-item"><div class="stat-value">${refinements}</div><div class="stat-label">تدقیق</div></div>
+      <div class="stat-item"><div class="stat-value">${endorsements}/۴</div><div class="stat-label">تأیید</div></div>
+    </div>
+  `;
+}
+
+function renderAgentLayers() {
+  const a = agents[currentAgentId];
+  if (!a) return;
+  
+  const layerKeys = ['layer1', 'layer2', 'layer3', 'layer4'];
+  const layerInfo = [
+    { number: '۱', name: 'استعاره‌ها و اسطوره‌ها', nameEn: 'Metaphors & Myths' },
+    { number: '۲', name: 'جهان‌بینی', nameEn: 'Worldview' },
+    { number: '۳', name: 'رویه‌ها و قواعد', nameEn: 'Procedures & Patterns' },
+    { number: '۴', name: 'رفتارها و اقدامات', nameEn: 'Tangibles & Actions' }
+  ];
+  
+  const html = layerKeys.map((key, i) => {
+    const info = layerInfo[i];
+    const layer = a.layers[key];
+    const isRefined = layer && layer.version > 1;
+    const isEndorsed = layer && layer.endorsements >= ENDORSEMENT_THRESHOLD;
+    const isMaxed = layer && layer.version > MAX_REFINEMENTS;
+    
+    let content;
+    if (layer) {
+      let warningsHtml = '';
+      if (layer.consistencyWarnings && layer.consistencyWarnings.length > 0) {
+        const lastWarning = layer.consistencyWarnings[layer.consistencyWarnings.length - 1];
+        warningsHtml = `<div class="consistency-notice warning" style="margin-top: 8px;">⚠️ هشدار: ${escapeHtml(lastWarning)}</div>`;
+      }
+      
+      content = `
+        <div style="margin-bottom: 8px; font-weight: 600; color: var(--accent);">${escapeHtml(layer.concept_name || '')}</div>
+        <p style="margin-bottom: 12px;">${escapeHtml(layer.integrated)}</p>
+        ${warningsHtml}
+        <details style="font-size: 12px; color: var(--ink-soft);">
+          <summary style="cursor: pointer; padding: 4px 0;">جزئیات سه‌بخشی</summary>
+          <div style="padding-top: 8px; border-top: 1px dashed var(--paper-dark); margin-top: 8px;">
+            <p style="margin-bottom: 6px;"><strong>ذات:</strong> ${escapeHtml(layer.essence)}</p>
+            <p style="margin-bottom: 6px;"><strong>مکانیسم:</strong> ${escapeHtml(layer.mechanism)}</p>
+            <p><strong>برآمد:</strong> ${escapeHtml(layer.outcome)}</p>
+          </div>
+        </details>
+      `;
+    } else {
+      content = '<div style="color: var(--ink-soft); font-style: italic; font-size: 13px;">این لایه هنوز ساخته نشده.</div>';
+    }
+    
+    let badges = '';
+    if (layer) {
+      if (isMaxed) badges += `<span class="version-badge maxed">🔒 سقف (v${layer.version})</span>`;
+      else if (isRefined) badges += `<span class="version-badge refined">✨ v${layer.version}</span>`;
+      else badges += `<span class="version-badge">v${layer.version}</span>`;
+      
+      if (isEndorsed) badges += `<span class="version-badge endorsed">🌟 تأیید شده</span>`;
+    }
+    
+    const historyBtn = layer && layer.history && layer.history.length > 0
+      ? `<button class="version-history-btn" onclick="showVersionHistory('${key}')">📜 تاریخچه (${layer.history.length})</button>`
+      : '';
+    
+    return `
+      <div class="layer-card layer-${i+1}">
+        <div class="layer-header">
+          <div class="layer-header-info">
+            <div class="layer-number">${info.number}</div>
+            <div>
+              <div class="layer-title font-serif">${info.name}</div>
+              <div class="layer-subtitle">${info.nameEn}</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">${badges}${historyBtn}</div>
+        </div>
+        <div class="layer-content">${content}</div>
+      </div>
+    `;
+  }).join('');
+  
+  document.getElementById('layers-display').innerHTML = html;
+}
+
+// ============================================================
+// 🆕 PDF Export (با Print API مرورگر)
+// ============================================================
+function updatePrintHeader() {
+  const a = agents[currentAgentId];
+  if (!a) return;
+  document.getElementById('print-title').textContent = a.identity;
+  document.getElementById('print-identity').textContent = 'هویت عاملیتی: ' + a.identity;
+  document.getElementById('print-description').textContent = a.description || '';
+}
+
+function exportToPrint() {
+  const a = agents[currentAgentId];
+  if (!a) return;
+  
+  // اطمینان از به‌روز بودن هدر چاپ
+  updatePrintHeader();
+  
+  // یه پنجره راهنما نشون بده
+  alert(
+    '📄 راهنمای ساخت PDF:\n\n' +
+    '۱. الان پنجره چاپ مرورگر باز می‌شود.\n' +
+    '۲. در قسمت "Destination" یا "مقصد"، گزینه "Save as PDF" را انتخاب کنید.\n' +
+    '۳. روی "Save" یا "ذخیره" کلیک کنید.\n\n' +
+    'PDF شامل: هویت Agent، چهار لایه ذهن، و جزئیات سه‌بخشی هر لایه.'
+  );
+  
+  // فعال کردن Print Mode و چاپ
+  setTimeout(() => {
+    window.print();
+  }, 500);
+}
+
+// ============================================================
+// 🆕 اشتراک‌گذاری Agent
+// ============================================================
+function shareAgent() {
+  const a = agents[currentAgentId];
+  if (!a) return;
+  
+  // ساخت نسخه قابل اشتراک (بدون مکالمات و بازخوردها)
+  const shareableAgent = {
+    id: a.id,
+    identity: a.identity,
+    description: a.description,
+    audience: a.audience,
+    layers: a.layers,
+    layersBuilt: a.layersBuilt,
+    conversation: [],  // مکالمات شخصی نباید اشتراک گذاشته بشن
+    feedbacks: [],
+    createdAt: a.createdAt,
+    isShared: true
+  };
+  
+  try {
+    // فشرده‌سازی JSON و تبدیل به Base64
+    const jsonStr = JSON.stringify(shareableAgent);
+    const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+    
+    // ساخت URL
+    const baseUrl = window.location.href.split('?')[0].split('#')[0];
+    const shareUrl = baseUrl + '#shared=' + encoded;
+    
+    // محاسبه اندازه
+    const sizeKB = Math.round(shareUrl.length / 1024 * 10) / 10;
+    
+    document.getElementById('share-url').value = shareUrl;
+    
+    let infoHtml = `📊 اطلاعات لینک:<br/>اندازه: ${sizeKB} KB · طول URL: ${shareUrl.length} کاراکتر`;
+    if (shareUrl.length > 8000) {
+      infoHtml += '<br/><span style="color: var(--danger);">⚠️ این لینک طولانی است. ممکن است در برخی مرورگرها مشکل ساز باشد.</span>';
+    } else if (shareUrl.length > 4000) {
+      infoHtml += '<br/><span style="color: var(--gold);">ℹ️ لینک نسبتاً طولانی است اما در اکثر مرورگرها کار می‌کند.</span>';
+    }
+    document.getElementById('share-info').innerHTML = infoHtml;
+    
+    document.getElementById('share-modal').classList.add('active');
+    
+  } catch (err) {
+    alert('خطا در ساخت لینک اشتراک: ' + err.message);
+  }
+}
+
+function closeShareModal() {
+  document.getElementById('share-modal').classList.remove('active');
+}
+
+function copyShareLink() {
+  const textarea = document.getElementById('share-url');
+  textarea.select();
+  textarea.setSelectionRange(0, 99999);
+  
+  try {
+    navigator.clipboard.writeText(textarea.value).then(() => {
+      const btn = document.getElementById('copy-btn');
+      const originalText = btn.textContent;
+      btn.textContent = '✓ کپی شد!';
+      btn.style.background = 'var(--success)';
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.style.background = '';
+      }, 2000);
+    });
+  } catch (err) {
+    document.execCommand('copy');
+    alert('لینک کپی شد!');
+  }
+}
+
+function getSharedAgentFromURL() {
+  try {
+    const hash = window.location.hash;
+    if (!hash || !hash.includes('shared=')) return null;
+    
+    const encoded = hash.split('shared=')[1];
+    if (!encoded) return null;
+    
+    const jsonStr = decodeURIComponent(escape(atob(encoded)));
+    const agent = JSON.parse(jsonStr);
+    
+    // اطمینان از داشتن فیلدهای لازم
+    if (!agent.id || !agent.identity || !agent.layers) return null;
+    
+    return agent;
+  } catch (err) {
+    console.error('خطا در خواندن Agent اشتراکی:', err);
+    return null;
+  }
+}
+
+// ============================================================
+// 🆕 آمار Agent
+// ============================================================
+function showStats() {
+  const a = agents[currentAgentId];
+  if (!a) return;
+  
+  const stats = calculateStats(a);
+  
+  let html = `
+    <p class="description">آمار کامل تعاملات و یادگیری Agent</p>
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card-value">${stats.totalMessages}</div>
+        <div class="stat-card-label">کل پیام‌ها</div>
+        <div class="stat-card-subtext">${stats.userMessages} از مالک · ${stats.agentMessages} از Agent</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-value">${stats.positiveFeedbacks}</div>
+        <div class="stat-card-label">بازخورد مثبت</div>
+        <div class="stat-card-subtext">${stats.positiveRate}٪ از کل بازخوردها</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-value">${stats.negativeFeedbacks}</div>
+        <div class="stat-card-label">بازخورد منفی</div>
+        <div class="stat-card-subtext">${stats.totalFeedbacks} کل بازخوردها</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-value">${stats.totalRefinements}</div>
+        <div class="stat-card-label">تدقیق انجام شده</div>
+        <div class="stat-card-subtext">${stats.endorsedLayers} لایه تأیید شده</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-value">${stats.modeStats.reactive}</div>
+        <div class="stat-card-label">🔵 Reactive</div>
+        <div class="stat-card-subtext">${stats.modeStats.active} 🟡 · ${stats.modeStats.proactive} 🟢</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-value">${formatDuration(Date.now() - a.createdAt)}</div>
+        <div class="stat-card-label">عمر Agent</div>
+        <div class="stat-card-subtext">${new Date(a.createdAt).toLocaleDateString('fa-IR')}</div>
+      </div>
+    </div>
+    
+    <h3 class="font-serif" style="font-size: 22px; margin: 24px 0 12px;">آمار لایه‌ها</h3>
+    <div class="layer-stats">
+  `;
+  
+  // آمار هر لایه
+  ['layer1', 'layer2', 'layer3', 'layer4'].forEach((key, i) => {
+    const layer = a.layers[key];
+    if (!layer) return;
+    
+    const layerColor = ['var(--layer-1)', 'var(--layer-2)', 'var(--layer-3)', 'var(--layer-4)'][i];
+    const layerName = ['استعاره‌ها', 'جهان‌بینی', 'رویه‌ها', 'اقدامات'][i];
+    
+    const negativeForLayer = (a.feedbacks || []).filter(f => f.targetLayer === key && f.sentiment === 'negative').length;
+    const maxNeg = Math.max(1, ...['layer1', 'layer2', 'layer3', 'layer4'].map(k => 
+      (a.feedbacks || []).filter(f => f.targetLayer === k && f.sentiment === 'negative').length
+    ));
+    const percentage = (negativeForLayer / maxNeg) * 100;
+    
+    html += `
+      <div class="layer-stat-row">
+        <div class="layer-stat-info">
+          <span style="font-weight: 600; min-width: 100px;">${layerName}</span>
+          <span style="font-size: 11px; color: var(--ink-soft);">v${layer.version}${layer.version > 1 ? ' ✨' : ''}${layer.endorsements >= ENDORSEMENT_THRESHOLD ? ' 🌟' : ''}</span>
+        </div>
+        <div class="layer-stat-bar">
+          <div class="layer-stat-fill" style="width: ${percentage}%; background: ${layerColor};"></div>
+        </div>
+        <div style="font-size: 12px; color: var(--ink-soft); min-width: 60px; text-align: left;">
+          ${negativeForLayer} منفی
+        </div>
+      </div>
+    `;
+  });
+  
+  html += `</div>
+    
+    <h3 class="font-serif" style="font-size: 22px; margin: 24px 0 12px;">سیر تکامل</h3>
+    <div style="background: white; border-radius: 12px; padding: 20px; border: 1px solid var(--paper-dark);">
+  `;
+  
+  // تایم‌لاین تدقیق‌ها
+  const events = [];
+  events.push({ type: 'birth', timestamp: a.createdAt, text: `Agent متولد شد` });
+  
+  ['layer1', 'layer2', 'layer3', 'layer4'].forEach(key => {
+    const layer = a.layers[key];
+    if (!layer) return;
+    (layer.history || []).forEach((h, idx) => {
+      events.push({
+        type: 'refinement',
+        timestamp: h.created_at || a.createdAt,
+        text: `${layer.name}: v${h.version} → v${h.version + 1}`,
+        reason: h.refinement_reason
+      });
+    });
+  });
+  
+  events.sort((a, b) => a.timestamp - b.timestamp);
+  
+  if (events.length === 1) {
+    html += '<div style="text-align: center; padding: 20px; color: var(--ink-soft); font-size: 13px; font-style: italic;">هنوز رویداد تکاملی نداشته. با بازخورد دادن، تکامل Agent را شروع کنید!</div>';
+  } else {
+    events.forEach(e => {
+      const icon = e.type === 'birth' ? '🌱' : '✨';
+      const date = new Date(e.timestamp).toLocaleDateString('fa-IR');
+      html += `
+        <div style="display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--paper-dark);">
+          <div style="font-size: 18px;">${icon}</div>
+          <div style="flex: 1;">
+            <div style="font-size: 13px; font-weight: 500;">${escapeHtml(e.text)}</div>
+            ${e.reason ? `<div style="font-size: 11px; color: var(--ink-soft); margin-top: 2px;">${escapeHtml(e.reason)}</div>` : ''}
+          </div>
+          <div style="font-size: 11px; color: var(--ink-soft);">${date}</div>
+        </div>
+      `;
+    });
+  }
+  
+  html += `</div>`;
+  
+  document.getElementById('stats-content').innerHTML = html;
+  document.getElementById('stats-section').classList.remove('hidden');
+  document.getElementById('stats-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function hideStats() {
+  document.getElementById('stats-section').classList.add('hidden');
+}
+
+function calculateStats(agent) {
+  const conversation = agent.conversation || [];
+  const feedbacks = agent.feedbacks || [];
+  
+  const userMessages = conversation.filter(m => m.role === 'user').length;
+  const agentMessages = conversation.filter(m => m.role === 'agent' && !m.error).length;
+  
+  const positiveFeedbacks = feedbacks.filter(f => f.sentiment === 'positive').length;
+  const negativeFeedbacks = feedbacks.filter(f => f.sentiment === 'negative').length;
+  const totalFeedbacks = positiveFeedbacks + negativeFeedbacks;
+  const positiveRate = totalFeedbacks > 0 ? Math.round(positiveFeedbacks / totalFeedbacks * 100) : 0;
+  
+  const totalRefinements = countRefinements(agent);
+  const endorsedLayers = countEndorsements(agent);
+  
+  const modeStats = {
+    reactive: conversation.filter(m => m.mode === 'reactive' && m.role === 'agent' && !m.error).length,
+    active: conversation.filter(m => m.mode === 'active' && m.role === 'agent' && !m.error).length,
+    proactive: conversation.filter(m => m.mode === 'proactive' && m.role === 'agent' && !m.error).length
+  };
+  
+  return {
+    totalMessages: conversation.filter(m => m.role !== 'system').length,
+    userMessages, agentMessages,
+    positiveFeedbacks, negativeFeedbacks, totalFeedbacks, positiveRate,
+    totalRefinements, endorsedLayers, modeStats
+  };
+}
+
+function formatDuration(ms) {
+  const days = Math.floor(ms / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  
+  if (days > 0) return days + ' روز';
+  if (hours > 0) return hours + ' ساعت';
+  const mins = Math.floor(ms / (1000 * 60));
+  return mins + ' دقیقه';
+}
+
+// ============================================================
+// مدال تاریخچه
+// ============================================================
+function showVersionHistory(layerKey) {
+  const a = agents[currentAgentId];
+  if (!a || !a.layers[layerKey]) return;
+  
+  const layer = a.layers[layerKey];
+  const history = layer.history || [];
+  
+  document.getElementById('modal-title').textContent = `تاریخچه: ${layer.name}`;
+  
+  const allVersions = [...history, { ...layer, isCurrent: true }];
+  
+  const html = allVersions.map(v => `
+    <div class="version-card ${v.isCurrent ? 'current' : ''}">
+      <div class="version-card-header">
+        <div>
+          <span class="version-badge ${v.version > 1 ? 'refined' : ''}">${v.version > 1 ? '✨ ' : ''}v${v.version}</span>
+          ${v.isCurrent ? '<span style="margin-right: 8px; font-size: 11px; color: var(--accent);">(فعلی)</span>' : ''}
+        </div>
+        ${v.created_at ? `<span style="font-size: 11px; color: var(--ink-soft);">${new Date(v.created_at).toLocaleString('fa-IR')}</span>` : ''}
+      </div>
+      <div style="font-weight: 600; margin-bottom: 6px; font-size: 13px;">${escapeHtml(v.concept_name || '')}</div>
+      <div style="font-size: 13px; line-height: 1.7;">${escapeHtml(v.integrated || '')}</div>
+      ${v.refinement_reason ? `<div class="version-reason"><strong>دلیل:</strong> ${escapeHtml(v.refinement_reason)}</div>` : ''}
+    </div>
+  `).join('');
+  
+  document.getElementById('version-list').innerHTML = html;
+  document.getElementById('version-modal').classList.add('active');
+}
+
+function closeVersionModal() { document.getElementById('version-modal').classList.remove('active'); }
+
+// ============================================================
+// تعامل
+// ============================================================
+function setMode(mode, event) {
+  currentMode = mode;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (event) event.target.classList.add('active');
+  
+  if (mode === 'proactive') {
+    document.getElementById('input-area').classList.add('hidden');
+    document.getElementById('proactive-area').classList.remove('hidden');
+  } else {
+    document.getElementById('input-area').classList.remove('hidden');
+    document.getElementById('proactive-area').classList.add('hidden');
+    document.getElementById('user-input').placeholder = mode === 'reactive' ? 'سوال خود را بپرسید...' : 'درخواست طرح خود را بنویسید...';
+  }
+}
+
+function buildAgentSystemPrompt() {
+  const a = agents[currentAgentId];
+  if (!a) return '';
+  
+  let prompt = `تو یک Agent با هویت عاملیتی مشخص هستی.
+
+# هویت عاملیتی
+${a.identity}
+${a.description ? 'توصیف: ' + a.description : ''}
+${a.audience ? 'مخاطب: ' + a.audience : ''}
+
+# ذهن چهار لایه‌ای تو\n\n`;
+
+  ['layer1', 'layer2', 'layer3', 'layer4'].forEach(key => {
+    const layer = a.layers[key];
+    if (layer) prompt += `## ${layer.name} (v${layer.version})\n${layer.integrated}\n\n`;
+  });
+
+  prompt += `# اصول رفتاری
+۱. هر پاسخ با هویت منطبق
+۲. از همه چهار لایه الهام بگیر
+۳. لایه‌های عمیق به بالاتر معنا می‌دهند
+۴. هرگز از هویت خارج نشو
+۵. به فارسی پاسخ بده`;
+
+  return prompt;
+}
+
+async function sendMessage() {
+  const a = agents[currentAgentId];
+  if (!a) return;
+  
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+  
+  a.conversation.push({ id: generateMessageId(), role: 'user', text, mode: currentMode, timestamp: Date.now() });
+  saveAgentsToStorage();
+  renderConversation();
+  
+  input.value = '';
+  document.getElementById('send-btn').disabled = true;
+  
+  a.conversation.push({ id: generateMessageId(), role: 'agent', text: '...', loading: true, mode: currentMode });
+  renderConversation();
+  
+  try {
+    let userPrompt = text;
+    if (currentMode === 'active') {
+      userPrompt = `این درخواست طرح است: "${text}"
+
+یک طرح ساختاریافته بساز که ریشه در همه چهار لایه داشته باشد.
+شامل: عنوان، استعاره راهنما، فازها، اقدامات روزانه، نشانه‌های موفقیت.`;
+    }
+    
+    const systemPrompt = buildAgentSystemPrompt();
+    const response = await callClaude(systemPrompt, userPrompt, 2048);
+    
+    a.conversation.pop();
+    a.conversation.push({ id: generateMessageId(), role: 'agent', text: response, mode: currentMode, timestamp: Date.now(), feedbackGiven: null });
+    saveAgentsToStorage();
+    renderConversation();
+    renderAgentHeader();
+    renderAgentList();
+    
+  } catch (err) {
+    a.conversation.pop();
+    a.conversation.push({ id: generateMessageId(), role: 'agent', text: 'خطا: ' + err.message, mode: currentMode, error: true, timestamp: Date.now() });
+    saveAgentsToStorage();
+    renderConversation();
+  }
+  
+  document.getElementById('send-btn').disabled = false;
+}
+
+async function triggerProactive() {
+  const a = agents[currentAgentId];
+  if (!a) return;
+  
+  a.conversation.push({ id: generateMessageId(), role: 'system', text: '🟢 محرک Proactive: مالک ۷۲ ساعت با شما صحبت نکرده.', mode: 'proactive', timestamp: Date.now() });
+  a.conversation.push({ id: generateMessageId(), role: 'agent', text: '...', loading: true, mode: 'proactive' });
+  renderConversation();
+  
+  try {
+    const userPrompt = `این تعامل proactive است. مالک با تو صحبت نکرده.
+محرک: سکوت طولانی (۷۲ ساعت)
+
+یک پیام proactive بنویس: با ادب، دلیل تماس را روشن کن، ارزش ملموس بده.`;
+    
+    const systemPrompt = buildAgentSystemPrompt();
+    const response = await callClaude(systemPrompt, userPrompt, 1024);
+    
+    a.conversation.pop();
+    a.conversation.push({ id: generateMessageId(), role: 'agent', text: response, mode: 'proactive', timestamp: Date.now(), feedbackGiven: null });
+    saveAgentsToStorage();
+    renderConversation();
+    renderAgentHeader();
+    renderAgentList();
+  } catch (err) {
+    a.conversation.pop();
+    a.conversation.push({ id: generateMessageId(), role: 'agent', text: 'خطا: ' + err.message, mode: 'proactive', error: true });
+    saveAgentsToStorage();
+    renderConversation();
+  }
+}
+
+// ============================================================
+// بازخورد و تدقیق
+// ============================================================
+async function inferTargetLayerSmart(feedbackContent, agentResponseText) {
+  const combined = (feedbackContent + ' ' + agentResponseText).toLowerCase();
+  
+  const layerKeywords = {
+    layer1: ['استعاره', 'به مثابه', 'مانند', 'همچون', 'الهام', 'اسطوره', 'تشبیه', 'تصویر'],
+    layer2: ['باور', 'اعتقاد', 'فلسفه', 'ارزش', 'دیدگاه', 'معتقد', 'اصول', 'بنیاد'],
+    layer3: ['روش', 'الگو', 'رویه', 'فرآیند', 'سبک کار', 'متد', 'چارچوب'],
+    layer4: ['اقدام', 'گام', 'مرحله', 'تمرین', 'دقیقه', 'روزانه', 'ابزار', 'عمل']
+  };
+  
+  const matches = {};
+  for (const [layer, keywords] of Object.entries(layerKeywords)) {
+    matches[layer] = keywords.filter(kw => combined.includes(kw)).length;
+  }
+  
+  const sortedLayers = Object.entries(matches).sort((a, b) => b[1] - a[1]);
+  const top = sortedLayers[0];
+  const second = sortedLayers[1];
+  
+  if (top[1] >= 2 && second[1] <= 1) {
+    return { layer: top[0], confidence: 'high', method: 'keywords' };
+  }
+  
+  try {
+    const a = agents[currentAgentId];
+    const layerSummaries = ['layer1', 'layer2', 'layer3', 'layer4'].map(key => {
+      const l = a.layers[key];
+      return l ? `- ${l.name}: ${l.integrated}` : `- ${key}: (نامشخص)`;
+    }).join('\n');
+    
+    const systemPrompt = `تو یک تحلیلگر بازخورد هستی.`;
+    const userPrompt = `# لایه‌های Agent
+${layerSummaries}
+
+# پاسخ Agent
+"${agentResponseText.substring(0, 500)}"
+
+# توضیح کاربر
+"${feedbackContent}"
+
+تعیین کن این بازخورد به کدام لایه مربوط است.
+
+JSON:
+{
+  "target_layer": "layer1 | layer2 | layer3 | layer4",
+  "confidence": "high | medium | low",
+  "reasoning": "دلیل (یک جمله)"
+}
+
+فقط JSON.`;
+    
+    const response = await callClaude(systemPrompt, userPrompt, 512);
+    const data = extractJSON(response);
+    return { layer: data.target_layer, confidence: data.confidence, method: 'claude', reasoning: data.reasoning };
+  } catch (err) {
+    return { layer: top[0], confidence: 'low', method: 'keywords-fallback' };
+  }
+}
+
+function giveFeedbackPositive(messageId) {
+  const a = agents[currentAgentId];
+  if (!a) return;
+  
+  const message = a.conversation.find(m => m.id === messageId);
+  if (!message) return;
+  
+  if (!a.feedbacks) a.feedbacks = [];
+  a.feedbacks.push({ messageId, sentiment: 'positive', content: '', timestamp: Date.now(), processed: true });
+  
+  message.feedbackGiven = 'positive';
+  saveAgentsToStorage();
+  
+  checkForEndorsement(message);
+  renderConversation();
+  renderAgentHeader();
+  renderAgentList();
+}
+
+async function checkForEndorsement(message) {
+  const a = agents[currentAgentId];
+  if (!a || !a.feedbacks) return;
+  
+  const recentFeedbacks = a.feedbacks.slice(-ENDORSEMENT_THRESHOLD);
+  if (recentFeedbacks.length < ENDORSEMENT_THRESHOLD) return;
+  
+  const allPositive = recentFeedbacks.every(f => f.sentiment === 'positive');
+  if (!allPositive) return;
+  
+  const inference = await inferTargetLayerSmart('', message.text);
+  const layerKey = inference.layer;
+  
+  if (!a.layers[layerKey]) return;
+  
+  const layer = a.layers[layerKey];
+  layer.endorsements = (layer.endorsements || 0) + 1;
+  saveAgentsToStorage();
+  
+  if (layer.endorsements === ENDORSEMENT_THRESHOLD) {
+    a.conversation.push({
+      id: generateMessageId(), role: 'system', isEndorsement: true,
+      text: `🌟 «${layer.name}» تأیید شد!`,
+      timestamp: Date.now()
+    });
+    saveAgentsToStorage();
+    renderConversation();
+    renderAgentLayers();
+  }
+}
+
+function giveFeedbackNegative(messageId) {
+  pendingFeedbackMsgId = messageId;
+  document.getElementById('feedback-text').value = '';
+  document.getElementById('feedback-modal').classList.add('active');
+}
+
+function closeFeedbackModal() {
+  document.getElementById('feedback-modal').classList.remove('active');
+  pendingFeedbackMsgId = null;
+  pendingFeedbackContent = null;
+}
+
+async function submitNegativeFeedback() {
+  const a = agents[currentAgentId];
+  if (!a || !pendingFeedbackMsgId) return;
+  
+  const content = document.getElementById('feedback-text').value.trim();
+  if (!content) { alert('لطفاً توضیح بدید.'); return; }
+  
+  const message = a.conversation.find(m => m.id === pendingFeedbackMsgId);
+  if (!message) return;
+  
+  pendingFeedbackContent = content;
+  closeFeedbackModal();
+  
+  showInfoMessage(`🔍 در حال تشخیص لایه...`);
+  
+  const inference = await inferTargetLayerSmart(content, message.text);
+  
+  if (inference.confidence === 'low') {
+    showInfoMessage(`🤔 لطفاً خودتان لایه را انتخاب کنید.`);
+    document.getElementById('layer-picker-modal').classList.add('active');
+    return;
+  }
+  
+  await processFeedback(message, content, inference.layer, inference);
+}
+
+async function manualPickLayer(layerKey) {
+  document.getElementById('layer-picker-modal').classList.remove('active');
+  
+  const a = agents[currentAgentId];
+  const message = a.conversation.find(m => m.id === pendingFeedbackMsgId);
+  if (!message || !pendingFeedbackContent) return;
+  
+  await processFeedback(message, pendingFeedbackContent, layerKey, { method: 'manual', confidence: 'high' });
+}
+
+function closeLayerPicker() {
+  document.getElementById('layer-picker-modal').classList.remove('active');
+  pendingFeedbackMsgId = null;
+  pendingFeedbackContent = null;
+}
+
+async function processFeedback(message, content, targetLayer, inference) {
+  const a = agents[currentAgentId];
+  
+  if (!a.feedbacks) a.feedbacks = [];
+  a.feedbacks.push({
+    messageId: message.id, sentiment: 'negative', content, targetLayer,
+    inferenceMethod: inference.method, inferenceReasoning: inference.reasoning || '',
+    timestamp: Date.now(), processed: false
+  });
+  
+  message.feedbackGiven = 'negative';
+  saveAgentsToStorage();
+  renderConversation();
+  
+  const layerName = a.layers[targetLayer]?.name || targetLayer;
+  let methodIcon = inference.method === 'claude' ? '🤖' : inference.method === 'manual' ? '👤' : '🔍';
+  showInfoMessage(`${methodIcon} این بازخورد به «${layerName}» نسبت داده شد.${inference.reasoning ? ' (' + inference.reasoning + ')' : ''}`);
+  
+  const unprocessed = a.feedbacks.filter(f => f.sentiment === 'negative' && !f.processed && f.targetLayer === targetLayer);
+  
+  if (unprocessed.length >= FEEDBACK_THRESHOLD) {
+    const layer = a.layers[targetLayer];
+    if (layer && layer.version > MAX_REFINEMENTS) {
+      showInfoMessage(`🔒 «${layerName}» به حداکثر تدقیق رسیده. شاید Agent جدیدی بسازید.`);
+      return;
+    }
+    await refineLayer(targetLayer, unprocessed);
+  } else {
+    const remaining = FEEDBACK_THRESHOLD - unprocessed.length;
+    showInfoMessage(`📝 ${remaining} بازخورد دیگر برای تدقیق «${layerName}».`);
+  }
+}
+
+function showInfoMessage(text) {
+  const a = agents[currentAgentId];
+  if (!a) return;
+  a.conversation.push({ id: generateMessageId(), role: 'system', text, timestamp: Date.now() });
+  saveAgentsToStorage();
+  renderConversation();
+}
+
+async function refineLayer(layerKey, feedbacks) {
+  const a = agents[currentAgentId];
+  if (!a || !a.layers[layerKey]) return;
+  
+  const layer = a.layers[layerKey];
+  showInfoMessage(`🔄 در حال بازنگری «${layer.name}»...`);
+  
+  try {
+    const feedbackSummary = feedbacks.map(f => `- ${f.content}`).join('\n');
+    
+    const systemPrompt = `تو یک موتور بازنگری تعریف هستی. JSON معتبر برگردان.`;
+    const userPrompt = `# Agent: ${a.identity}
+${a.description ? 'توصیف: ' + a.description : ''}
+
+# لایه: ${layer.name}
+نسخه ${layer.version}: ${layer.integrated}
+
+# بازخوردها
+${feedbackSummary}
+
+نسخه جدید بساز.
+
+JSON:
+{
+  "concept_name": "نام",
+  "essence": "ذات",
+  "mechanism": "مکانیسم",
+  "outcome": "برآمد",
+  "integrated": "یکپارچه",
+  "refinement_reason": "دلیل (۱-۲ جمله)"
+}
+
+فقط JSON.`;
+    
+    const response = await callClaude(systemPrompt, userPrompt, 1500);
+    const newDef = extractJSON(response);
+    
+    if (!layer.history) layer.history = [];
+    layer.history.push({
+      version: layer.version, concept_name: layer.concept_name,
+      essence: layer.essence, mechanism: layer.mechanism,
+      outcome: layer.outcome, integrated: layer.integrated,
+      created_at: layer.created_at || Date.now(),
+      refinement_reason: layer.refinement_reason
+    });
+    
+    layer.version = (layer.version || 1) + 1;
+    layer.concept_name = newDef.concept_name;
+    layer.essence = newDef.essence;
+    layer.mechanism = newDef.mechanism;
+    layer.outcome = newDef.outcome;
+    layer.integrated = newDef.integrated;
+    layer.refinement_reason = newDef.refinement_reason;
+    layer.created_at = Date.now();
+    
+    feedbacks.forEach(f => f.processed = true);
+    saveAgentsToStorage();
+    
+    a.conversation.push({
+      id: generateMessageId(), role: 'system', isRefinement: true,
+      text: `✨ «${layer.name}» به نسخه v${layer.version} ارتقا یافت. ${newDef.refinement_reason}`,
+      timestamp: Date.now()
+    });
+    saveAgentsToStorage();
+    
+    renderConversation();
+    renderAgentLayers();
+    renderAgentHeader();
+    renderAgentList();
+    
+    await checkConsistency(layerKey);
+  } catch (err) {
+    showInfoMessage(`❌ خطا: ${err.message}`);
+  }
+}
+
+async function checkConsistency(refinedLayerKey) {
+  const a = agents[currentAgentId];
+  if (!a) return;
+  
+  const refinedLayer = a.layers[refinedLayerKey];
+  if (!refinedLayer) return;
+  
+  showInfoMessage(`🔗 بررسی هماهنگی...`);
+  
+  try {
+    const otherLayers = ['layer1', 'layer2', 'layer3', 'layer4']
+      .filter(k => k !== refinedLayerKey && a.layers[k])
+      .map(k => `## ${a.layers[k].name}\n${a.layers[k].integrated}`)
+      .join('\n\n');
+    
+    const systemPrompt = `تو یک تحلیلگر هماهنگی هستی.`;
+    const userPrompt = `# Agent: ${a.identity}
+
+# لایه بازنگری شده: ${refinedLayer.name}
+${refinedLayer.integrated}
+
+# سایر لایه‌ها
+${otherLayers}
+
+JSON:
+{
+  "status": "ok | minor_warning | major_warning",
+  "warning_text": "توضیح (اگر warning)",
+  "affected_layer": "نام لایه (اگر warning)"
+}
+
+فقط JSON.`;
+    
+    const response = await callClaude(systemPrompt, userPrompt, 512);
+    const data = extractJSON(response);
+    
+    if (data.status === 'ok') {
+      a.conversation.push({
+        id: generateMessageId(), role: 'system', isConsistency: 'passed',
+        text: `✅ هماهنگ است.`, timestamp: Date.now()
+      });
+    } else {
+      if (!refinedLayer.consistencyWarnings) refinedLayer.consistencyWarnings = [];
+      refinedLayer.consistencyWarnings.push(data.warning_text);
+      
+      const severity = data.status === 'major_warning' ? '⚠️ جدی' : '⚠️ جزئی';
+      a.conversation.push({
+        id: generateMessageId(), role: 'system', isConsistency: 'warning',
+        text: `${severity}: ${data.warning_text}`, timestamp: Date.now()
+      });
+    }
+    
+    saveAgentsToStorage();
+    renderConversation();
+    renderAgentLayers();
+  } catch (err) { console.error('خطا در هماهنگی:', err); }
+}
+
+// ============================================================
+// رندر مکالمات
+// ============================================================
+function renderConversation() {
+  const a = agents[currentAgentId];
+  if (!a) return;
+  
+  const html = (a.conversation || []).map(msg => {
+    if (msg.role === 'system') {
+      if (msg.isRefinement) return `<div class="refinement-notice">${escapeHtml(msg.text)}</div>`;
+      if (msg.isEndorsement) return `<div class="endorsement-notice">${escapeHtml(msg.text)}</div>`;
+      if (msg.isConsistency === 'passed') return `<div class="consistency-notice passed">${escapeHtml(msg.text)}</div>`;
+      if (msg.isConsistency === 'warning') return `<div class="consistency-notice warning">${escapeHtml(msg.text)}</div>`;
+      return `<div style="text-align: center; font-size: 12px; color: var(--ink-soft); padding: 8px; font-style: italic;">${escapeHtml(msg.text)}</div>`;
+    }
+    
+    if (msg.role === 'user') {
+      return `<div class="message user"><div class="bubble">${escapeHtml(msg.text)}</div></div>`;
+    }
+    
+    const modeLabel = { reactive: '🔵 پاسخ', active: '🟡 طرح', proactive: '🟢 پیام خودانگیخته' }[msg.mode] || '';
+    
+    let content = msg.loading 
+      ? '<div class="layer-loading"><div class="spinner"></div><span>در حال فکر کردن...</span></div>'
+      : formatAgentResponse(msg.text);
+    
+    let feedbackHtml = '';
+    if (!msg.loading && !msg.error && msg.id) {
+      if (msg.feedbackGiven === 'positive') {
+        feedbackHtml = `<div class="feedback-buttons"><button class="feedback-btn given was-positive">✅ ثبت شد</button></div>`;
+      } else if (msg.feedbackGiven === 'negative') {
+        feedbackHtml = `<div class="feedback-buttons"><button class="feedback-btn given was-negative">❌ ثبت شد</button></div>`;
+      } else {
+        feedbackHtml = `
+          <div class="feedback-buttons">
+            <button class="feedback-btn positive" onclick="giveFeedbackPositive('${msg.id}')">✅ خوب بود</button>
+            <button class="feedback-btn negative" onclick="giveFeedbackNegative('${msg.id}')">❌ این رو اصلاح کن</button>
+          </div>
+        `;
+      }
+    }
+    
+    return `
+      <div class="message agent">
+        <div class="bubble">
+          ${msg.mode ? `<span class="mode-tag mode-${msg.mode}">${modeLabel}</span><br/>` : ''}
+          ${content}
+          ${feedbackHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+  
+  const chatArea = document.getElementById('chat-area');
+  chatArea.innerHTML = html || '<div style="text-align: center; padding: 30px; color: var(--ink-soft); font-style: italic;">هنوز مکالمه‌ای شروع نشده.</div>';
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function formatAgentResponse(text) {
+  return escapeHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n\n/g, '</p><p style="margin-top: 8px;">')
+    .replace(/\n/g, '<br/>')
+    .replace(/^(.)/, '<p>$1') + '</p>';
+}
+
+function escapeHtml(text) {
+  if (text === null || text === undefined) return '';
+  const div = document.createElement('div');
+  div.textContent = String(text);
+  return div.innerHTML;
+}
+</script>
+
+</body>
+</html>
